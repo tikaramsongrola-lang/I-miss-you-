@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Love Notifications ❤️</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        .slides-container { position: relative; width: 100%; height: 100vh; overflow: hidden; }
+        .slide { position: absolute; width: 100%; height: 100%; display: none; opacity: 0; transition: opacity 0.5s ease-in-out; }
+        .slide.active { display: block; opacity: 1; }
+        .container { max-width: 1000px; margin: auto; padding: 40px 20px; text-align: center; }
+        .card { background: rgba(255,255,255,0.95); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .notifications, .schedule-list { list-style: none; padding: 0; margin: 0; }
+        .notification, .schedule-item { background: #f8bbd0; padding: 10px; margin: 10px 0; border-radius: 10px; border-left: 4px solid #e91e63; }
+        button { background: linear-gradient(135deg, #e91e63, #ad1457); color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; margin: 5px; }
+        button:hover { opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div class="slides-container">
+        <!-- Welcome Slide -->
+        <div class="slide active" id="slide-welcome">
+            <div class="container">
+                <h1>For My Beautiful Princess ❤️</h1>
+                <p>This is my way of staying close to you while I'm at school. 💕</p>
+                <button onclick="nextSlide()">Let's Begin 💕</button>
+            </div>
+        </div>
+
+        <!-- Permission Slide -->
+        <div class="slide" id="slide-permission">
+            <div class="container">
+                <h2>🔔 Allow Notifications</h2>
+                <p>Please allow notifications so you get my love messages at the right time. 💖</p>
+                <div id="permissionStatus">Notification permission: Not yet requested</div>
+                <button onclick="prevSlide()">Back</button>
+                <button onclick="requestNotificationPermission()">Allow Notifications</button>
+            </div>
+        </div>
+
+        <!-- Dashboard Slide -->
+        <div class="slide" id="slide-dashboard">
+            <div class="container">
+                <h1>💕 Our Love Connection 💕</h1>
+                <div class="card">
+                    <h2>🌈 Notifications</h2>
+                    <div id="notifications"></div>
+                </div>
+                <div class="card">
+                    <h2>💕 Scheduled Messages</h2>
+                    <ul id="scheduleList"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        let notificationTimers = [];
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === index) slide.classList.add('active');
+            });
+            currentSlide = index;
+        }
+        function nextSlide() { if (currentSlide < slides.length - 1) showSlide(currentSlide + 1); }
+        function prevSlide() { if (currentSlide > 0) showSlide(currentSlide - 1); }
+
+        function requestNotificationPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then(function(permission) {
+                    updatePermissionStatus(permission);
+                    if (permission === 'granted') {
+                        setupScheduledNotifications();
+                        nextSlide();
+                    }
+                });
+            } else {
+                alert('Notifications not supported');
+                nextSlide();
+            }
+        }
+
+        function updatePermissionStatus(permission) {
+            const statusElement = document.getElementById('permissionStatus');
+            statusElement.textContent = `Notification permission: ${permission}`;
+        }
+
+        function setupScheduledNotifications() {
+            notificationTimers.forEach(timer => clearTimeout(timer));
+            notificationTimers = [];
+            const targetDate = new Date(2025, 7, 28);
+
+            const notificationTimes = [
+                { hour: 9, minute: 0, message: "Missing you in class my love! ❤️" },
+                { hour: 9, minute: 30, message: "Dabai khalo 💊 Please take your medicine!" },
+                { hour: 10, minute: 0, message: "Study time 📖 Stay focused, Princess!" },
+                { hour: 12, minute: 0, message: "Lunch time 🍔 Don't skip food, my love!" },
+                { hour: 15, minute: 0, message: "School's almost over! Can't wait to see you 😊" }
+            ];
+
+            notificationTimes.forEach(({ hour, minute, message }) => {
+                const notificationTime = new Date(targetDate);
+                notificationTime.setHours(hour, minute, 0, 0);
+                const timeUntilNotification = notificationTime - Date.now();
+                if (timeUntilNotification > 0) {
+                    const timer = setTimeout(() => {
+                        sendBrowserNotification(message);
+                        addNotification(message);
+                    }, timeUntilNotification);
+                    notificationTimers.push(timer);
+                }
+            });
+        }
+
+        function sendBrowserNotification(message) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('💕 Message from Your Love', {
+                    body: message,
+                    icon: 'https://cdn-icons-png.flaticon.com/512/833/833472.png',
+                    tag: 'love-notification'
+                });
+            }
+        }
+
+        function addNotification(message) {
+            const notificationsDiv = document.getElementById('notifications');
+            const li = document.createElement('div');
+            li.className = 'notification';
+            li.innerHTML = `<div class="time">${new Date().toLocaleTimeString()}</div><div>${message}</div>`;
+            notificationsDiv.prepend(li);
+
+            const scheduleList = document.getElementById('scheduleList');
+            const scheduleItem = document.createElement('li');
+            scheduleItem.className = 'schedule-item';
+            scheduleItem.innerHTML = `<span class="schedule-time">${new Date().toLocaleTimeString()}</span> - <span class="schedule-message">${message}</span>`;
+            scheduleList.prepend(scheduleItem);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if ('Notification' in window) updatePermissionStatus(Notification.permission);
+            showSlide(0);
+        });
+    </script>
+</body>
+</html>
